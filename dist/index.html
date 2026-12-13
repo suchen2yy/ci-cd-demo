@@ -13,7 +13,7 @@ header{padding:28px 0;border-bottom:1px solid #e6f2e033;gap:10px}header b{font-s
 <header><b>余响唱片室</b><small>YUXIANG RECORDS</small></header>
 <main><div><div class="eyebrow">本周试听　/　SIDE A</div><h1>松林留声夜<br><em>等你来听。</em></h1><p>听风穿过松针，再落入唱片。</p><a class="cta" href="./app/">进入唱片室 <span>↗</span></a></div>
 <div class="cover" aria-label="余响唱片封套"><div class="vinyl"></div><div class="sleeve"><strong>YUXIANG</strong></div></div></main>
-<footer><span>余响 · 本周选片</span><span id="revision">v1.2.0-rc.1</span></footer>
+<footer><span>余响 · 本周选片</span><span id="revision">v1.2.0</span></footer>
 <script>
 fetch('./version.json',{cache:'no-store'}).then(r=>r.json()).then(x=>{
  document.getElementById('revision').textContent='v'+x.version+' · '+x.commit.slice(0,7)
