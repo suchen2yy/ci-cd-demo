@@ -29,17 +29,34 @@ jobs:
             apps/frontend/package-lock.json
             apps/backend/package-lock.json
       - name: Check the two projects and build both editions
-        run: bash ci/build.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ci/build.sh | tee "$RUNNER_TEMP/checks.log"
       - name: Verify release checksums and run Express on the loopback interface
-        run: bash ci/smoke.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ci/smoke.sh | tee "$RUNNER_TEMP/http.log"
+          {
+            echo '### 余响唱片室 · 构建与接口核对'
+            echo
+            echo "提交 [${GITHUB_SHA:0:7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA) · Node $(node -v) · npm $(npm -v)"
+            echo
+            echo '```text'
+            grep -E '^\[(frontend|backend)\] npm test|^# (tests|pass|fail) |^PASS apps|^Release manifest' "$RUNNER_TEMP/checks.log"
+            grep -E '^GET /health|^GET /api/version|^PASS ' "$RUNNER_TEMP/http.log"
+            echo '```'
+            echo '这些 HTTP 响应来自本次任务中启动的 Express。Pages 只提供前端静态预览。'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the static React edition
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: staging/pages/app
       - name: Keep the tested Linux release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: listening-room-${{ github.sha }}
           path: staging/release/

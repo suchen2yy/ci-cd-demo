@@ -44,5 +44,6 @@ for route in hello version; do
   test "$(jq -r .commit <<<"$response")" = "$GITHUB_SHA"
 done
 test "$(curl -sS -o missing.json -w '%{http_code}' http://127.0.0.1:31811/api/missing)" = 404
-echo "PASS missing route, API, frontend and Git commit"
+echo 'PASS /api/missing -> 404'
+echo 'PASS API, frontend and Git commit match'
 finish
