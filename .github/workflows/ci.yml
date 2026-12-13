@@ -20,7 +20,6 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        if: env.ACT != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
