@@ -1,4 +1,4 @@
-name: Listening Room CI and Release
+name: Listening Room CI
 on:
   push:
     branches: [main]
@@ -6,68 +6,61 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
 concurrency:
   group: room-${{ github.ref }}
   cancel-in-progress: false
-permissions:
-  contents: read
+
 jobs:
-  build_test:
-    name: Test, build and release
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+  build:
+    name: Lint, test, build and verify the API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          fetch-depth: 1
-      - name: Hello World CI
-        run: |
-          git rev-parse --is-inside-work-tree
-          echo 'Hello World!'
-          date -u
-          git log -1 --pretty=format:'%h %s%n'
-          ls -1
-      - name: Setup Node.js 22
-        if: env.ACT != 'true'
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: |
             apps/frontend/package-lock.json
             apps/backend/package-lock.json
-      - name: Check HTML, lint, test, build and package
+      - name: Check the two projects and build both editions
         run: bash ci/build.sh
-      - name: Deploy to Linux via SSH, verify and recover
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (env.ACT == 'true' || vars.ECS_ENABLED == 'true')
-        env:
-          ECS_HOST: ${{ secrets.ECS_HOST }}
-          ECS_USER: ${{ secrets.ECS_USER }}
-          ECS_SSH_PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
-          ECS_SSH_KNOWN_HOSTS: ${{ secrets.ECS_SSH_KNOWN_HOSTS }}
-        run: bash ci/deploy.sh
-      - name: deploy-to-pages
+      - name: Verify release checksums and run Express on the loopback interface
+        run: bash ci/smoke.sh
+      - name: Upload the static React edition
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: bash ci/publish-branch.sh
-      - name: Upload Pages site
-        if: env.ACT != 'true' && vars.PAGES_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: staging/pages
+          path: staging/pages/app
+      - name: Keep the tested Linux release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: listening-room-${{ github.sha }}
+          path: staging/release/
+          if-no-files-found: error
+          retention-days: 7
   deploy-frontend:
-    if: vars.PAGES_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build_test
-    runs-on: ubuntu-latest
+    name: Publish React
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.release.outputs.page_url }}
-    steps:
-      - name: Publish on GitHub Pages
-        uses: actions/deploy-pages@v4
-        id: release
+    uses: ./.github/workflows/static.yml
+  deploy-linux:
+    name: Deploy to configured Linux host
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ECS_ENABLED == 'true'
+    uses: ./.github/workflows/deploy-ecs.yml
+    secrets:
+      ECS_HOST: ${{ secrets.ECS_HOST }}
+      ECS_USER: ${{ secrets.ECS_USER }}
+      ECS_SSH_PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+      ECS_SSH_KNOWN_HOSTS: ${{ secrets.ECS_SSH_KNOWN_HOSTS }}

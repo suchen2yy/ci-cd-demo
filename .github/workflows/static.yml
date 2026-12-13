@@ -1,0 +1,19 @@
+name: Release React to GitHub Pages
+on:
+  workflow_call:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    name: deploy-frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy verified frontend
+        id: pages
+        uses: actions/deploy-pages@v4
