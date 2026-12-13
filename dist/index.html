@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>余响唱片室 · 本周试听</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f9f8e8;background:radial-gradient(circle at 76% 20%,#285447,#102d24 61%);min-height:100vh;display:flex;flex-direction:column;font-family:"Microsoft YaHei",sans-serif}header,main,footer{width:86%;max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+header{padding:28px 0;border-bottom:1px solid #e6f2e033;gap:10px}header b{font-size:21px}header small{letter-spacing:2px;font-weight:500;font-size:13px}main{flex:1;gap:7%;padding:65px 0 80px}h1{font-size:clamp(50px,6vw,85px);line-height:1.15;margin:24px 0;letter-spacing:-.04em}h1 em{font-style:normal;color:#e0f3aa}.eyebrow{font-weight:600;color:#e4f4b3;letter-spacing:.1em}p{font-size:18px;color:#d5e2d8;margin:0;line-height:1.7}.cover{width:40%;max-width:495px;margin-right:4%;position:relative;transform:rotate(6deg);isolation:isolate;transition:transform .6s}.cover:hover{transform:rotate(1deg) scale(1.02)}.sleeve{aspect-ratio:1;position:relative;background:linear-gradient(125deg,#ffd0a2,#ed7545 83%);color:#14362a;box-shadow:0 14px 35px #05150d66;padding:8%;overflow:hidden}.sleeve:after{content:"";position:absolute;inset:20% -32% -20% -10%;background:repeating-radial-gradient(ellipse at 66% 95%,#1d4638 0 8px,transparent 9px 17px);transform:rotate(-26deg)}.sleeve strong{font:900 clamp(31px,5.9vw,95px)/1 Arial;letter-spacing:-.09em}.vinyl{position:absolute;width:94%;height:94%;border-radius:50%;right:-18%;top:3%;background:repeating-radial-gradient(transparent 0 2px,#f2f4ed20 2.5px 3px),conic-gradient(#111,#414642,#080a08,#494e48,#131716);z-index:-1}.cta{display:inline-flex;align-items:center;gap:28px;font-size:17px;line-height:1;background:#def39b;text-decoration:none;color:#143429;border-radius:45px;padding:19px 28px;margin-top:38px;font-weight:650;transition:transform .3s}.cta:hover{transform:translateY(-4px)}footer{border-top:1px solid #e6f2e03b;gap:12px;flex-wrap:wrap;padding:24px 0 28px;color:#c2d7c8;font-size:14px}
+@media(max-width:720px){header,main,footer{width:88%}header small{font-size:10px}header b{font-size:17px}main{flex-direction:column;align-items:start;gap:60px;padding-top:48px}.cover{width:74%;margin:auto}h1{font-size:clamp(45px,11vw,68px)}}
+</style>
+</head><body>
+<header><b>余响唱片室</b><small>YUXIANG RECORDS</small></header>
+<main><div><div class="eyebrow">本周试听　/　SIDE A</div><h1>午后钢琴独奏<br><em>等你来听。</em></h1><p>在唱针落下时，留出一段安静。</p><a class="cta" href="./app/">进入唱片室 <span>↗</span></a></div>
+<div class="cover" aria-label="余响唱片封套"><div class="vinyl"></div><div class="sleeve"><strong>YUXIANG</strong></div></div></main>
+<footer><span>余响 · 本周选片</span><span id="revision">v1.0.0</span></footer>
+<script>
+fetch('./version.json',{cache:'no-store'}).then(r=>r.json()).then(x=>{
+ document.getElementById('revision').textContent='v'+x.version+' · '+x.commit.slice(0,7)
+}).catch(()=>{})
+</script>
+</body></html>
