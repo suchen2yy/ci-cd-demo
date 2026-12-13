@@ -25,6 +25,7 @@ jobs:
           fetch-depth: 1
       - name: Hello World CI
         run: |
+          git rev-parse --is-inside-work-tree
           echo 'Hello World!'
           date -u
           git log -1 --pretty=format:'%h %s%n'
